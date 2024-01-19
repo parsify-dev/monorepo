@@ -1,0 +1,9 @@
+{
+	"extends": "./tsconfig.main.json",
+	"compilerOptions": {
+		"target": "ES5",
+		"module": "CommonJS",
+		"moduleResolution": "Node10",
+	},
+	"include": ["preload.ts"]
+}

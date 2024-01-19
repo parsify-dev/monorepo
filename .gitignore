@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+
+# production
+dist/
+
+# misc
+.DS_Store
+
+# local env files
+.env*.local
+
+# turbo
+.turbo/
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# monaco editor instance
+vs/
+
+# Added by cargo
+/target
+
+# tshy
+.tshy

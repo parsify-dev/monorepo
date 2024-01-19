@@ -1,0 +1,48 @@
+{
+  "name": "karajan",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tshy && node dist/esm/utils/generate-dts.js",
+    "prepare": "pnpm build",
+    "test": "node dist/tests.js",
+    "lint": "biome check --apply ./src"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "chevrotain": "^11.0.3",
+    "mathjs": "^12.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.4",
+    "tshy": "^1.8.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "tshy": {
+    "dialects": [
+      "esm"
+    ],
+    "exports": {
+      "./package.json": "./package.json",
+      ".": "./src/index.ts"
+    }
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      }
+    }
+  }
+}
