@@ -1,0 +1,18 @@
+.header {
+	display: flex;
+	align-items: center;
+	padding: 0 4.5rem;
+	background-color: var(--mantine-color-dark-9);
+}
+
+.navbar {
+	width: 100%;
+	display: flex;
+	justify-content: flex-end;
+	padding: 0;
+}
+
+.sidebarIcon {
+	display: block !important;
+	color: var(--mantine-color-white);
+}

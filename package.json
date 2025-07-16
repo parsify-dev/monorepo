@@ -10,11 +10,8 @@
 		"dev": "turbo dev"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "1.5.1",
-		"turbo": "^1.11.3"
+		"@biomejs/biome": "1.9.4",
+		"turbo": "^2.2.3"
 	},
-	"engines": {
-		"node": ">=20"
-	},
-	"packageManager": "pnpm@8.14.1"
+	"packageManager": "pnpm@9.12.3"
 }

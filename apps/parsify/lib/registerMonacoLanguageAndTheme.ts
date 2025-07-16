@@ -28,7 +28,7 @@ export default function registerMonacoLanguageAndTheme(monaco: Monaco) {
 		base: "vs-dark",
 		inherit: true,
 		colors: {
-			"editor.background": "#171717",
+			"editor.background": "#141414",
 			"editor.wordHighlightBackground": "#ff000000",
 		},
 		rules: [

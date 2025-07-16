@@ -1,4 +1,12 @@
+import "@mantine/core/styles.css";
 import "./globals.css";
+
+import { ColorSchemeScript } from "@mantine/core";
+import Providers from "./providers";
+
+export const metadata = {
+	title: "Parsify",
+};
 
 export default function RootLayout({
 	children,
@@ -6,9 +14,11 @@ export default function RootLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<html lang="en" className="dark">
-			<title>Parsify</title>
-			<body className="bg-gray-900">{children}</body>
+		<html lang="en">
+			<head>
+				<ColorSchemeScript defaultColorScheme="dark" />
+			</head>
+			<Providers>{children}</Providers>
 		</html>
 	);
 }

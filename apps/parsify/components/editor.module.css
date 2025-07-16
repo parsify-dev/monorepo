@@ -1,0 +1,13 @@
+.placeholder {
+	position: fixed;
+  white-space: pre-wrap;
+  top: 10px;
+  left: 0px;
+	font-family: Menlo, Monaco, "Courier New", monospace;
+	font-weight: normal;
+	font-size: 16px;
+	font-feature-settings: "liga" 0, "calt" 0;
+	color: var(--mantine-color-dark-2);
+  pointer-events: none;
+  user-select: none;
+}

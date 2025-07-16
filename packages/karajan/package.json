@@ -17,15 +17,15 @@
   "license": "ISC",
   "dependencies": {
     "chevrotain": "^11.0.3",
-    "mathjs": "^12.2.0"
+    "mathjs": "^13.2.1"
   },
   "devDependencies": {
-    "@types/node": "^20.10.4",
-    "tshy": "^1.8.2",
-    "typescript": "^5.3.3"
+    "@types/node": "^22.9.0",
+    "tshy": "^3.0.2",
+    "typescript": "^5.6.3"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "tshy": {
     "dialects": [
@@ -44,5 +44,6 @@
         "default": "./dist/esm/index.js"
       }
     }
-  }
+  },
+  "module": "./dist/esm/index.js"
 }

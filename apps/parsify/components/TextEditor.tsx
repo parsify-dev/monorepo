@@ -1,11 +1,12 @@
 "use client";
 
-import useInjectedStylesheet from "@/lib/hooks/useInjectedStylesheet";
-import registerMonacoLanguageAndTheme from "@/lib/registerMonacoLanguageAndTheme";
-import Editor, { Monaco, loader } from "@monaco-editor/react";
+import { useEditorEvents } from "@/lib/hooks/useEditorEvents";
+import { useEditorPlaceholder } from "@/lib/hooks/useEditorPlaceholder";
+import { useFileActions } from "@/lib/hooks/useFileActions";
+import Editor, { loader } from "@monaco-editor/react";
 import { Evaluator, isBigNumber } from "karajan";
 import { type editor as MonacoEditorType } from "monaco-editor";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import LoadingScreen from "./LoadingScreen";
 
 loader.config({
@@ -17,61 +18,29 @@ loader.config({
 
 const evaluator = Evaluator.initialize();
 
-export default function TextEditor() {
+type Props = {
+	path?: string;
+};
+
+export default function TextEditor({ path }: Props) {
 	const editorRef = useRef<MonacoEditorType.IEditor | null>(null);
-	const [decoratedLines, setDecoratedLines] = useState<number[]>([]);
-	const stylesheet = useInjectedStylesheet();
-	const [deltaDecorations, setDeltaDecorations] = useState<string[]>([]);
+	const injectedStylesheetRef = useRef<HTMLStyleElement | null>(null);
+	const deltaDecorationsRef = useRef<Map<string, string[]>>(new Map());
 
-	function handleEditorWillMount(monaco: Monaco) {
-		registerMonacoLanguageAndTheme(monaco);
-	}
-
-	function handleEditorDidMount(editor: MonacoEditorType.IEditor) {
-		editor.focus();
-		editorRef.current = editor;
-	}
-
-	function handleEditorChange(
-		_value: string | undefined,
-		event: MonacoEditorType.IModelContentChangedEvent,
-	) {
-		const { isEolChange, isFlush } = event;
-
-		if (isEolChange || isFlush) {
-			return;
-		}
-
-		const editor = editorRef.current;
-
-		if (!editor) {
-			return;
-		}
-
-		const model = editor.getModel() as MonacoEditorType.ITextModel;
-		const linesToDecorate = model
-			.getLinesContent()
-			.flatMap((content, index) => {
-				if (content.trim() === "") {
-					return [];
-				}
-
-				return index + 1;
-			});
-
-		setDecoratedLines(linesToDecorate);
-	}
+	const [handlers, { isMounted, isEmpty, decoratedLines }] =
+		useEditorEvents(editorRef);
 
 	useEffect(() => {
 		const editor = editorRef.current;
+		const stylesheet = injectedStylesheetRef.current;
 
-		if (!editor) {
+		if (!editor || !stylesheet) {
 			return;
 		}
 
 		const model = editor.getModel() as MonacoEditorType.ITextModel;
 
-		const decorations = decoratedLines.flatMap((line) => {
+		const decorations = decoratedLines.map((line) => {
 			const className = `inline-result-${line}`;
 
 			const contentRegExp = new RegExp(
@@ -118,40 +87,66 @@ export default function TextEditor() {
 			};
 		});
 
-		setDeltaDecorations(model.deltaDecorations(deltaDecorations, decorations));
-	}, [decoratedLines, stylesheet]);
+		const { id } = model;
+
+		deltaDecorationsRef.current.set(
+			id,
+			model.deltaDecorations(
+				deltaDecorationsRef.current.get(id) ?? [],
+				decorations,
+			),
+		);
+	}, [decoratedLines]);
+
+	useEffect(() => {
+		const editor = editorRef.current;
+
+		if (!editor) {
+			return;
+		}
+
+		const model = editor.getModel() as MonacoEditorType.ITextModel;
+		const value = model.getValue();
+
+		handlers.onChange(value);
+	}, [path, editorRef]);
+
+	useEditorPlaceholder(path, isMounted, isEmpty);
+	useFileActions(editorRef);
 
 	return (
-		<Editor
-			defaultLanguage="parsify"
-			theme="parsify"
-			height="100vh"
-			options={{
-				minimap: { enabled: false },
-				lineNumbers: "off",
-				lineDecorationsWidth: 10,
-				lineNumbersMinChars: 0,
-				renderLineHighlight: "none",
-				selectionHighlight: false,
-				roundedSelection: false,
-				occurrencesHighlight: "off",
-				find: {
-					addExtraSpaceOnTop: false,
-					autoFindInSelection: "never",
-					seedSearchStringFromSelection: "never",
-				},
-				overviewRulerLanes: 0,
-				overviewRulerBorder: false,
-				hideCursorInOverviewRuler: true,
-				fontSize: 16,
-				folding: false,
-				padding: { top: 10, bottom: 10 },
-				scrollBeyondLastLine: false,
-			}}
-			loading={<LoadingScreen />}
-			beforeMount={handleEditorWillMount}
-			onMount={handleEditorDidMount}
-			onChange={handleEditorChange}
-		/>
+		<>
+			<Editor
+				defaultLanguage="parsify"
+				theme="parsify"
+				height="calc(100vh - 28px)"
+				options={{
+					minimap: { enabled: false },
+					lineNumbers: "off",
+					lineDecorationsWidth: 10,
+					lineNumbersMinChars: 0,
+					renderLineHighlight: "none",
+					selectionHighlight: false,
+					roundedSelection: false,
+					occurrencesHighlight: "off",
+					find: {
+						addExtraSpaceOnTop: false,
+						autoFindInSelection: "never",
+						seedSearchStringFromSelection: "never",
+					},
+					overviewRulerLanes: 0,
+					overviewRulerBorder: false,
+					hideCursorInOverviewRuler: true,
+					fontSize: 16,
+					folding: false,
+					padding: { top: 10, bottom: 10 },
+					scrollBeyondLastLine: false,
+				}}
+				loading={<LoadingScreen />}
+				path={path}
+				{...handlers}
+			/>
+			<style ref={injectedStylesheetRef} />
+		</>
 	);
 }

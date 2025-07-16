@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 export default {
 	output: "export",
-	assetPrefix: "."
+	experimental: {
+		optimizePackageImports: [
+			"@mantine/core",
+			"@mantine/hooks",
+			"@tabler/icons-react",
+		],
+	},
 };
